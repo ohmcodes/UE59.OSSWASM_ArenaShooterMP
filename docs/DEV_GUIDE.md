@@ -30,3 +30,32 @@ The weapon picks its anim Blueprint with `Third Person Anim Instance` in its cla
 - The gun is held below the eyes, so no fixed rotation looks exactly aimed at every distance. The rifle correction is tuned for close range, about 2 to 3 m.
 - `PitchN` is the sine of the look pitch, while the aim offset blends evenly from -1 to 1. The pose over-rotates at middle angles. `Normalize Axis(pitch) / 90` would be linear. Not changed yet.
 - Judge angles in the running anim Blueprint, not the raw aim animation: they differ by several degrees.
+
+# Developer guide: menus and match rules
+
+## What lives where
+
+| Part | Where |
+|---|---|
+| Menu level and widgets (Blueprint) | `Content/Menu/` |
+| Server rules (C++) | `Source/OSSW_ArenaShooter/ArenaMatch.*` |
+| Menu choices and login options (C++) | `Source/OSSW_ArenaShooter/ArenaSession.*` |
+
+The server list widgets are copies of the plugin's premade ones (their parent classes do the listing and joining).
+Invite code and create game use the plugin's `Join By Invite Code` and `Create Game` nodes.
+
+## Why it is built this way
+- **UI is Blueprint, rules are C++.** A dedicated server target needs C++ anyway, and password rejection and kicking are not available to Blueprint.
+- **Team and password travel in the login URL** (`ArenaLocalPlayer`), so a wrong password is refused before a player spawns.
+- **Settings are sent after joining.** A server started by the backend cannot receive them on its command line, so the creator's game sends them once. The server accepts them from the host only.
+- **Rematch resets in place.** Travelling would make every client reconnect with a join ticket that was already used.
+
+## Server command line
+`-ArenaPassword=abc -ArenaScore=20` on top of the plugin's options (`-WasmOssMaxPlayers=`, `-WasmOssServerKey=` ...).
+Test clients: `127.0.0.1:7777 -game -ArenaTeam=1 -ArenaJoinPassword=abc`.
+
+## Limits
+- The first player to join is the host. In a public online game someone else could join before the creator.
+- Kick bans last for that server run and only work for backend (ticket) joins. LAN players can rejoin.
+- Passwords allow letters, digits, `-` and `_`, and are visible in server logs.
+- LAN games show the PC name, not the menu name.

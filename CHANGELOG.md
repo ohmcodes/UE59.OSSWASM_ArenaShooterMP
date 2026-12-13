@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-13
+
+### Added
+- Main menu level `Content/Menu/Lvl_MainMenu` with Blueprint widgets: main menu, server list, join by invite code, create game.
+- Team choice before joining, password-protected games, max players, score to win.
+- In-game menu (M or Tab) with invite code, player list and host kick. Kicked players see why.
+- Victory / Defeat screen; a new round starts after 12 seconds.
+- C++ module `OSSW_ArenaShooter` with the server rules, and `Game`, `Editor` and `Server` build targets.
+- `Tools/` scripts to build the editor and package the server and web client.
+
+### Changed
+- The game now starts in the main menu; dedicated servers start in `Lvl_ArenaShooterMP`.
+- `BP_ShooterGameMode`, `BP_ShooterGameState` and `BP_FirstPersonPlayerController` now inherit from the Arena C++ classes.
+- The web client cooks the mobile forward tier only.
+
 ## 2026-12-12
 
 ### Fixed

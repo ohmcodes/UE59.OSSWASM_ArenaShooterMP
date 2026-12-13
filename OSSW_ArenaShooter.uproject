@@ -32,5 +32,12 @@
 		"Linux",
 		"Wasm",
 		"Windows"
+	],
+	"Modules": [
+		{
+			"Name": "OSSW_ArenaShooter",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
 	]
 }
