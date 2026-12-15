@@ -12,11 +12,13 @@
 - Server-authoritative weapon pickups.
 - Main menu level with player name (guest or itch.io sign-in, link or unlink) and team choice (Auto, Red, Blue) before joining.
 - Server list (password field for locked servers) and join-by-invite-code screens built on the OSS WASM plugin.
-- Create a game: score to win, max players, waiting time (10-600 s), optional password, public or code-only.
+- Create a game: score to win, max players, waiting time (10-600 s), optional password, public or code-only, lock once started.
+- Late joiners to a locked game ask to join; the host accepts or denies from the pause menu.
 - Lobby: "Waiting for players", then a 10-second countdown. It also starts when the game is full or the host starts it.
 - Direct connect by address (PC builds).
-- Pause menu (P, Tab, Esc or Pause): invite code, player list, host can kick, Start match now (host), Quit game.
+- Pause menu (P, Tab, Esc or Pause): invite code with Copy, player list, host can kick, Accept / Deny join requests, Start match now and Restart match (host), Quit game.
+- Kicked players can come back as a join request the host accepts.
 - First team to the score wins: Victory / Defeat screen, then a 10-second rematch countdown.
-- Leaderboard: kills are submitted to the OSS WASM leaderboard; main menu button opens the leaderboard page.
+- Leaderboard: each player's overall kill total is submitted to the OSS WASM leaderboard; main menu button opens the leaderboard page.
 - Team colour in the HUD and above characters.
 - Dedicated server (Linux and Windows) and web (Wasm) client, both Blueprint only.

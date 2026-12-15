@@ -14,10 +14,17 @@
 - Kills are submitted to the leaderboard through the OSS WASM plugin. Main menu **Leaderboard** opens the leaderboard page.
 - Original synthesized foam-blaster firing sound.
 - Rematch after a win with a 10-second countdown.
+- Pause menu **Restart match** (host): scores and kills reset, everyone respawns after a 10-second countdown.
+- Pause menu **Copy invite code** button, shown when there is a code.
+- Create a game: **Lock the game once it starts**. Late joiners wait; the host sees "[Wants to join] name" in the pause menu, with Accept / Deny.
+- Kicked players who come back wait as a join request the host can Accept. Without a backend ticket the match is by player name.
 
 ### Changed
-- Gameplay is Blueprint only. The C++ rules were removed; `Source/` keeps the default game module and targets. Rules now live in `BP_ShooterGameMode`, `BP_ShooterGameState`, `BP_FirstPersonPlayerController`, `BP_ShooterCharacter`, `BP_ArenaGameInstance` and `BP_ArenaPlayerState`. The C++ version is in `Backup/Source-2026-12-14-full/`.
+- Gameplay is Blueprint only. The C++ rules were removed; `Source/` keeps the default game module, the `ArenaClipboard` helper (copy invite code) and the targets. Rules now live in `BP_ShooterGameMode`, `BP_ShooterGameState`, `BP_FirstPersonPlayerController`, `BP_ShooterCharacter`, `BP_ArenaGameInstance` and `BP_ArenaPlayerState`. The C++ version is in `Backup/Source-2026-12-14-full/`.
 - `Tools/BuildEditor.ps1` builds the editor target with the project (compiles the plugin).
+- With only one player, the lobby waiting time restarts instead of starting the match. The host can still start it manually.
+- Leaderboard is an overall kill total: the dedicated server reads the board (top 100), adds this match's kills and submits the total. The board keeps the highest value. Submitted on match win and on host restart; kills of players who leave mid-match are not counted.
+- Kick is no longer a ban until the server restarts (see Added: join request).
 
 ### Removed
 - **Host on this PC (LAN)**: the game is web-only.
@@ -26,6 +33,7 @@
 ### Fixed
 - A player who left or was kicked could leave behind a new character that nobody controlled.
 - A dedicated server never creates local players of its own.
+- Team choice (Red / Blue) in the menu was ignored. The team is now picked when joining (`BP_ShooterGameMode` event `SpawnOnTeam` -> `PickTeam`).
 
 ## 2026-12-13
 

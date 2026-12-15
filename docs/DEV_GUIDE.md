@@ -45,7 +45,12 @@ The weapon picks its anim Blueprint with `Third Person Anim Instance` in its cla
 | Lobby waiting time and early start | `BP_ShooterGameMode`; host setting from Create a game |
 | Names above characters, team colour in HUD | `Content/Variant_Shooter/Blueprints/BP_ArenaHUD` |
 | itch.io / guest buttons, link and unlink | events in `Content/Menu/WBP_MainMenu`; `BP_ArenaAccountSave` remembers which is in use |
-| Leaderboard | kills are sent by the dedicated server from `BP_ShooterGameMode` to `LeaderboardBoard` (`g_G70P6AkvQTMU`); the menu button uses the plugin node Get Leaderboard Page Url |
+| Leaderboard | event `SubmitScores` in `BP_ShooterGameMode`: the dedicated server reads `LeaderboardBoard` (`g_G70P6AkvQTMU`, top 100), adds this match's kills and submits the total (the board keeps the highest). Called on match win and `HostRestart`. The menu button uses the plugin node Get Leaderboard Page Url |
+| Join requests (locked game, kicked players) | `BP_ShooterGameMode` events `JoinWithInfo`, `HoldForApproval`, `AcceptPlayer`; `BP_ArenaPlayerState.Waiting` (replicated); controller RPCs `ServerAccept`, `ServerSetLock` |
+| Host restart | `BP_ShooterGameMode` event `HostRestart`; controller RPC `ServerRestartMatch` |
+| Lobby waiting timer | `BP_ShooterGameMode` event `LobbyTick` |
+| Team pick at join | `BP_ShooterGameMode` event `SpawnOnTeam` -> `PickTeam` |
+| Copy invite code | `UArenaClipboard::CopyTextToClipboard` in `Source/OSSW_ArenaShooter/ArenaClipboard`, called from the pause menu button |
 | Web page template | `Build/Wasm/Template` (`index.html`, `arena-page.js`); hides the itch OAuth link box once the mouse is captured or the player returns to the tab |
 | Original sound | `Content/Variant_Shooter/Audio/S_FoamBlaster` (synthesized, original) |
 
@@ -53,7 +58,9 @@ The server list widgets are copies of the plugin's premade ones (their parent cl
 Invite code and create game use the plugin's `Join By Invite Code` and `Create Game` nodes.
 
 ## Why it is built this way
-- **Blueprint gameplay, by choice.** The C++ version is in `Backup/Source-2026-12-14-full/`. Everything runs from Blueprint now.
+- **Blueprint gameplay, by choice.** The C++ version is in `Backup/Source-2026-12-14-full/`. Everything runs from Blueprint now, except the clipboard helper.
+- **Join approval reuses the same rule.** A held player gets no pawn until `AcceptPlayer`. `BP_ArenaPlayerState.Waiting` is replicated so the client can show the wait.
+- **Host restart resets in place**, like the rematch. It also calls `SubmitScores`.
 - **Team and password travel in the login URL options**, so a wrong password is refused before a player spawns.
 - **Password and kick are enforced by not spawning or destroying the pawn**, and by telling the client to leave. This is weaker than C++ rules: a modified client could stay connected without a pawn.
 - **Settings are sent after joining.** A server started by the backend cannot receive them on its command line, so the creator's game sends them once. The server accepts them from the host only.
@@ -61,11 +68,13 @@ Invite code and create game use the plugin's `Join By Invite Code` and `Create G
 
 ## Server command line
 `-ArenaPassword=abc -ArenaScore=20` on top of the plugin's options (`-WasmOssMaxPlayers=`, `-WasmOssServerKey=` ...).
-Test clients: `127.0.0.1:7777 -game -ArenaTeam=1 -ArenaJoinPassword=abc`.
+Test clients: `127.0.0.1:7777 -game -ArenaTeam=1 -ArenaJoinPassword=abc`. Locked game: add `-ArenaLock=1`.
 
 ## Limits
 - The first player to join is the host. In a public online game someone else could join before the creator.
-- Kick bans last for that server run and only ban players with a backend ticket. Others can rejoin.
-- `Source/` holds only the default game module (`OSSW_ArenaShooter`, no gameplay code) and three `.Target.cs` files. Keep them: the server target turns on logging and console in Shipping, and targets pointing at the engine's `UnrealGame` module instead gave a Linux server that crashed on start (exit code 139).
+- Kicked players come back as a join request (`HoldForApproval`), not a ban. Without a backend ticket they are matched by player name, so a different player with the same name could be held or accepted.
+- Leaderboard: players outside the top 100 do not accumulate.
+- Leaver kills: kills of players who leave mid-match are not counted.
+- `Source/OSSW_ArenaShooter` has no gameplay code. It holds `ArenaClipboard` (the one helper, because Blueprint has no clipboard node; works on Windows and web), the default game module and three `.Target.cs` files. Keep the targets: the server target turns on logging and console in Shipping, and targets pointing at the engine's `UnrealGame` module instead gave a Linux server that crashed on start (exit code 139).
 - Passwords allow letters, digits, `-` and `_`, and are visible in server logs.
 - Matches started straight from the editor show the PC name above characters.
