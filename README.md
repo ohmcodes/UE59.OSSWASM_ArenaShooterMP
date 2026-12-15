@@ -1,7 +1,7 @@
 # UE59.OSSWASM_ArenaShooterMP
 Showcase to OSS WASM using Unreal Engine Template Arena Shooter.
 
-Team deathmatch for browser and PC: server list, invite codes, passwords, teams, host kick, score to win.
+Team shooter for browser and PC: four match types, bots, server list, invite codes, passwords, teams and host kick.
 
 Gameplay is Blueprint only; `Source/` holds just the default game module and targets. The earlier C++ version is kept in `Backup/Source-2026-12-14-full/`.
 

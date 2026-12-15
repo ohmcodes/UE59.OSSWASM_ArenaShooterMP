@@ -44,6 +44,11 @@ The weapon picks its anim Blueprint with `Third Person Anim Instance` in its cla
 | Match timer and countdown | `Content/Menu/WBP_MatchTimer`; the start time is `MatchStartTime` in `BP_ShooterGameState`, set by `BP_ShooterGameMode` |
 | Lobby waiting time and early start | `BP_ShooterGameMode`; host setting from Create a game |
 | Names above characters, team colour in HUD | `Content/Variant_Shooter/Blueprints/BP_ArenaHUD` |
+| Bot AI | `Content/Variant_Shooter/Blueprints/AI/BP_ArenaBotController` (finds a gun, then the nearest unprotected enemy) |
+| Bot add, remove, auto-fill | `BP_ShooterGameMode` events `AddBotToTeam`, `RemoveBot`, `TrimBots`, `ModeTick`; controller RPCs `ServerAddBotTo` (team), `ServerKick` |
+| Match types | `MatchType` in `BP_ShooterGameState` (0 Team Deathmatch, 1 Elimination, 2 Timed, 3 One-Shot); `CanRespawn`, `GoalText`; `BP_ShooterGameMode` events `SetMode`, `ModeTick`, `EndRound`, `NewRound` |
+| Linked name | `WBP_MainMenu` events `FetchItchName` (GET `/v1/me`, field `itchName`), `ApplyLinkedName` |
+| Scoreboard toggle | **Tab** in `BP_FirstPersonPlayerController` sets `BP_ArenaHUD.HideScoreboard` |
 | itch.io / guest buttons, link and unlink | events in `Content/Menu/WBP_MainMenu`; `BP_ArenaAccountSave` remembers which is in use |
 | Leaderboard | event `SubmitScores` in `BP_ShooterGameMode`: the dedicated server reads `LeaderboardBoard` (`g_G70P6AkvQTMU`, top 100), adds this match's kills and submits the total (the board keeps the highest). Called on match win and `HostRestart`. The menu button uses the plugin node Get Leaderboard Page Url |
 | Join requests (locked game, kicked players) | `BP_ShooterGameMode` events `JoinWithInfo`, `HoldForApproval`, `AcceptPlayer`; `BP_ArenaPlayerState.Waiting` (replicated); controller RPCs `ServerAccept`, `ServerSetLock` |
@@ -63,6 +68,9 @@ The server list widgets are copies of the plugin's premade ones (their parent cl
 Invite code and create game use the plugin's `Join By Invite Code` and `Create Game` nodes.
 
 ## Why it is built this way
+- **Bots are `BP_ShooterCharacter` with their own AI controller**, not the template NPC. Firing, damage, spawn protection, reload, death and team colour are already replicated there, so bots needed no second copy of them.
+- **A hand-picked bot turns auto-fill off**, or the fill would add one to the other team and undo the choice. `TrimBots` only removes a bot for a joining player while auto-fill is on or the game is over its max players.
+- **One `ModeTick` once a second** (from `LobbyTick`) handles bot fill, the time limit and round ends.
 - **Reload runs on the shooter's machine**, like the ammo count already did. The server does not check ammo, so a modified client could skip the delay.
 - **Team change destroys the character** and reuses the normal respawn, so the new team colour, start point and spawn protection come for free.
 - **The HUD draws the new match info on the canvas**, with the team colour and names that were already there, so there is no widget to keep in sync.
@@ -75,10 +83,14 @@ Invite code and create game use the plugin's `Join By Invite Code` and `Create G
 - **Rematch resets in place.** Travelling would make every client reconnect with a join ticket that was already used.
 
 ## Server command line
-`-ArenaPassword=abc -ArenaScore=20` on top of the plugin's options (`-WasmOssMaxPlayers=`, `-WasmOssServerKey=` ...).
+`-ArenaPassword=abc -ArenaScore=20 -ArenaMode=1 -ArenaBots=1` on top of the plugin's options (`-WasmOssMaxPlayers=`, `-WasmOssServerKey=` ...).
 Test clients: `127.0.0.1:7777 -game -ArenaTeam=1 -ArenaJoinPassword=abc`. Locked game: add `-ArenaLock=1`.
 
 ## Limits
+- **itch.io name after linking needs a backend change.** The backend (`ohmcodes/Node.OSSWASMBackend`) does not store the itch.io user name. It has to save it at link and login and return it as `itchName` from `GET /v1/me`. The game already reads that field; not tested against a live backend.
+- itch.io friends lists are not possible: the itch.io API has no endpoint for them.
+- Bots move on the level's navmesh and do not jump, take cover or coordinate. Kills on bots count on the leaderboard, so it can be farmed.
+- Blueprint cannot destroy a controller: `RemoveBot` destroys the pawn and gives the controller a short life span.
 - The first player to join is the host. In a public online game someone else could join before the creator.
 - Kicked players come back as a join request (`HoldForApproval`), not a ban. Without a backend ticket they are matched by player name, so a different player with the same name could be held or accepted.
 - Leaderboard: players outside the top 100 do not accumulate.

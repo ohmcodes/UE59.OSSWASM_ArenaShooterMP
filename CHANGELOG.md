@@ -3,6 +3,10 @@
 ## 2026-12-14
 
 ### Added
+- Match types chosen at Create a game: Team Deathmatch, Elimination (rounds, one life), Timed Deathmatch (sudden death on a tie), One-Shot.
+- Bots: **Fill the teams with bots** at Create a game; **Add Red bot** / **Add Blue bot** and **Remove** in the pause menu.
+- **Tab** hides or shows the scoreboard.
+- After linking to itch.io the name becomes the itch.io name, and the menu button switches between the guest and itch.io names (needs the backend to send `itchName`).
 - Pause menu **Switch to Red / Blue team**.
 - Scoreboard at the top right (name, kills, deaths, team colour) and your own kills and deaths under the team name.
 - Spawn protection: no damage until you pick up a gun; the character blinks on all clients.
@@ -10,9 +14,9 @@
 - Match timer at the top of the screen, and a 10-second countdown with beeps before a match. Players cannot walk or be hurt until it ends.
 - Player names above other characters, in team color (`BP_ArenaHUD`).
 - Main menu buttons **Sign in with itch.io** and **Use guest name** (restores the original guest name). The login is kept after a match.
-- **Link this guest to itch.io / Unlink itch.io** keeps guest progress. The name stays the guest name. If that itch account already has progress, use Sign in instead (no merge). Needs the updated backend.
+- **Link this guest to itch.io / Unlink itch.io** keeps guest progress. If that itch account already has progress, use Sign in instead (no merge). Needs the updated backend.
 - Lobby: waiting time (default 60 s, host sets 10-600 s in Create a game) shown as "Waiting for players", then a 10-second countdown. The countdown also starts when max players is reached, or when the host presses Enter or **Start match now** in the pause menu.
-- Pause menu (P, Tab, Esc or Pause) with **Quit game**.
+- Pause menu (P, Esc or Pause) with **Quit game**.
 - Team colour in the HUD.
 - Password field in the server list for locked servers.
 - Kills are submitted to the leaderboard through the OSS WASM plugin. Main menu **Leaderboard** opens the leaderboard page.

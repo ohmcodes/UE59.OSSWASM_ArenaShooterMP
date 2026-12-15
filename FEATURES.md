@@ -20,9 +20,13 @@
 - Late joiners to a locked game ask to join; the host accepts or denies from the pause menu.
 - Lobby: "Waiting for players", then a 10-second countdown. It also starts when the game is full or the host starts it.
 - Direct connect by address (PC builds).
-- Pause menu (P, Tab, Esc or Pause): invite code with Copy, player list, host can kick, Accept / Deny join requests, Start match now and Restart match (host), Quit game.
+- Pause menu (P, Esc or Pause): invite code with Copy, player list, host can kick, Accept / Deny join requests, Start match now and Restart match (host), Quit game.
 - Kicked players can come back as a join request the host accepts.
-- First team to the score wins: Victory / Defeat screen, then a 10-second rematch countdown.
+- Match types: Team Deathmatch, Elimination rounds, Timed Deathmatch with sudden death, One-Shot.
+- Bots: optional auto-fill, host can add one to Red or Blue and remove it; they fight and score like players.
+- **Tab** hides or shows the scoreboard.
+- Linked itch.io players can switch between their guest and itch.io names (needs backend support).
+- Victory / Defeat screen, then a 10-second rematch countdown.
 - Leaderboard: each player's overall kill total is submitted to the OSS WASM leaderboard; main menu button opens the leaderboard page.
 - Team colour in the HUD and above characters.
 - Dedicated server (Linux and Windows) and web (Wasm) client, both Blueprint only.
