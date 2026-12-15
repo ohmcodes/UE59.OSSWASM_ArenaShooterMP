@@ -3,6 +3,10 @@
 ## 2026-12-14
 
 ### Added
+- Pause menu **Switch to Red / Blue team**.
+- Scoreboard at the top right (name, kills, deaths, team colour) and your own kills and deaths under the team name.
+- Spawn protection: no damage until you pick up a gun; the character blinks on all clients.
+- A 2-second reload when a magazine empties, with a progress bar. Before, it refilled instantly.
 - Match timer at the top of the screen, and a 10-second countdown with beeps before a match. Players cannot walk or be hurt until it ends.
 - Player names above other characters, in team color (`BP_ArenaHUD`).
 - Main menu buttons **Sign in with itch.io** and **Use guest name** (restores the original guest name). The login is kept after a match.
@@ -18,6 +22,9 @@
 - Pause menu **Copy invite code** button, shown when there is a code.
 - Create a game: **Lock the game once it starts**. Late joiners wait; the host sees "[Wants to join] name" in the pause menu, with Accept / Deny.
 - Kicked players who come back wait as a join request the host can Accept. Without a backend ticket the match is by player name.
+
+### Fixed
+- Per-player kill counts were not replicated, so other machines did not see them.
 
 ### Changed
 - Gameplay is Blueprint only. The C++ rules were removed; `Source/` keeps the default game module, the `ArenaClipboard` helper (copy invite code) and the targets. Rules now live in `BP_ShooterGameMode`, `BP_ShooterGameState`, `BP_FirstPersonPlayerController`, `BP_ShooterCharacter`, `BP_ArenaGameInstance` and `BP_ArenaPlayerState`. The C++ version is in `Backup/Source-2026-12-14-full/`.

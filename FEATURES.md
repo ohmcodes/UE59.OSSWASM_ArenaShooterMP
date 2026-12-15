@@ -10,6 +10,10 @@
 - Team kill counter on screen, under a match timer with a 10-second start countdown and sound.
 - Player names above characters, in team color.
 - Server-authoritative weapon pickups.
+- Spawn protection until you pick up a gun, with blinking characters.
+- Timed reload with a progress bar.
+- Scoreboard with per-player kills and deaths.
+- Team change from the pause menu.
 - Main menu level with player name (guest or itch.io sign-in, link or unlink) and team choice (Auto, Red, Blue) before joining.
 - Server list (password field for locked servers) and join-by-invite-code screens built on the OSS WASM plugin.
 - Create a game: score to win, max players, waiting time (10-600 s), optional password, public or code-only, lock once started.

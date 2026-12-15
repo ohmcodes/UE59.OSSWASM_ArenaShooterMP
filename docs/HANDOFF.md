@@ -7,11 +7,9 @@ Design and limits: `docs/DEV_GUIDE.md`. Player guide: `docs/USER_GUIDE.md`.
 
 **M1 done** (committed): restart match, copy invite code, solo player extends the lobby timer, lock-on-start with join requests (Accept / Deny), kicked players can be re-admitted, team choice fix, overall leaderboard totals.
 
-**M2 next**
-- Change team from the pause menu.
-- In-match scoreboard top right (name, team, kills) and deaths on the HUD. The user also reported "red team won but a different player on the leaderboard": a per-player scoreboard shows who did what.
-- Spawn protection: after spawn/respawn the player is immune **until they pick up a gun**, and blinks while immune.
-- Reload delay with UI.
+**M2 done** (committed): pause-menu team change, scoreboard and deaths on the HUD, spawn protection until a gun is picked up (blinks), 2 s reload with bar. Also fixed: `Kills` was not replicated. Passed in two-client PIE by script (not yet played by hand with mouse and keyboard; web build not repackaged).
+
+The web leaderboard is an overall total across matches, not this match; that can explain "red team won but a different player on the leaderboard".
 
 **M3**
 - Guest name vs itch.io: after linking, the name should change to the itch.io name, with a button to switch back to the generated guest name and forth again.
@@ -34,6 +32,9 @@ Design and limits: `docs/DEV_GUIDE.md`. Player guide: `docs/USER_GUIDE.md`.
 - Login calls `ChoosePlayerStart` before the menu choice arrives, and restarts reuse that start spot: spawn with `SpawnOnTeam`.
 - Respawn is in `BP_ShooterPlayerController.OnDestroyed_Event` (not `RestartPlayer`).
 - Widget labels set from graphs need `bIsVariable`. Server subsystem is null in PIE: guard before use.
+- `shot showui` writes nothing while the editor window is minimised. To see the HUD and UMG, capture the PIE window with `PrintWindow` (flag 2); client 2 has its own window.
+- New function graphs need `AddFunctionGraph` (`graphName`) before the DSL can write them.
+- A pure node is re-run at each use: after changing a variable, do not reuse a bind computed from it.
 - DSL writes upsert by event; new RPC events need `SetEventReplication` afterwards. Stop PIE before writing graphs.
 
 ## Older items not verified
@@ -46,5 +47,5 @@ Password rejection, firing sound, itch link/unlink against the live backend, the
 
 ## Git
 
-Branch `fix/tp-aim-alignment`. M1 is committed on top of checkpoint `1ba4c6d`; nothing is pushed. `Backup/` is left untracked.
+Branch `fix/tp-aim-alignment`. M1 is commit `e524d52`, M2 is committed on top of it; nothing is pushed. `Backup/` is left untracked.
 Author `ohmcodes <ohmcodes@gmail.com>`, trailer `Co-authored-by: Mark-Oasan <markoasan@gmail.com>`, no Claude co-author.

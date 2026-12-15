@@ -50,6 +50,11 @@ The weapon picks its anim Blueprint with `Third Person Anim Instance` in its cla
 | Host restart | `BP_ShooterGameMode` event `HostRestart`; controller RPC `ServerRestartMatch` |
 | Lobby waiting timer | `BP_ShooterGameMode` event `LobbyTick` |
 | Team pick at join | `BP_ShooterGameMode` event `SpawnOnTeam` -> `PickTeam` |
+| Team change | pause menu button -> controller RPC `ServerSwitchTeam` -> `BP_ShooterGameMode` event `SwitchTeam` |
+| Scoreboard, deaths, reload bar, protection text | `BP_ArenaHUD` functions `DrawScoreboard`, `DrawReload` |
+| Kills and deaths | `BP_ArenaPlayerState.Kills` / `Deaths` (replicated); counted in `BP_ShooterCharacter` (`CountKill`, `CountDeath`) |
+| Spawn protection | `BP_ShooterCharacter.SpawnProtected` (replicated, default true); cleared on the server when a weapon is added; `BlinkTick` blinks on every machine |
+| Reload | `BP_ShooterWeaponBase` events `StartReload` / `FinishReload`, variable `ReloadTime` (2 s, set per weapon in class defaults) |
 | Copy invite code | `UArenaClipboard::CopyTextToClipboard` in `Source/OSSW_ArenaShooter/ArenaClipboard`, called from the pause menu button |
 | Web page template | `Build/Wasm/Template` (`index.html`, `arena-page.js`); hides the itch OAuth link box once the mouse is captured or the player returns to the tab |
 | Original sound | `Content/Variant_Shooter/Audio/S_FoamBlaster` (synthesized, original) |
@@ -58,6 +63,9 @@ The server list widgets are copies of the plugin's premade ones (their parent cl
 Invite code and create game use the plugin's `Join By Invite Code` and `Create Game` nodes.
 
 ## Why it is built this way
+- **Reload runs on the shooter's machine**, like the ammo count already did. The server does not check ammo, so a modified client could skip the delay.
+- **Team change destroys the character** and reuses the normal respawn, so the new team colour, start point and spawn protection come for free.
+- **The HUD draws the new match info on the canvas**, with the team colour and names that were already there, so there is no widget to keep in sync.
 - **Blueprint gameplay, by choice.** The C++ version is in `Backup/Source-2026-12-14-full/`. Everything runs from Blueprint now, except the clipboard helper.
 - **Join approval reuses the same rule.** A held player gets no pawn until `AcceptPlayer`. `BP_ArenaPlayerState.Waiting` is replicated so the client can show the wait.
 - **Host restart resets in place**, like the rematch. It also calls `SubmitScores`.

@@ -23,6 +23,10 @@ Set **score to win** (team kills), **max players**, **waiting time** (10 to 600 
 - The countdown also starts early when the game is full, or when the host presses Enter or **Start match now** in the pause menu.
 - You can look around but not walk or take damage until the countdown ends.
 - Your team colour shows in the HUD, and player names above characters use the team colour.
+- The scoreboard at the top right lists every player with their kills and deaths, in team colour. Your own row starts with `>`. Your kills and deaths also show under your team name.
+- **Spawn protection:** after every spawn or respawn you cannot be damaged, and your character blinks, until you pick up a gun.
+- **Reload:** an empty magazine reloads by itself in 2 seconds. A bar shows the progress. Switching guns cancels the reload; it starts again when you switch back.
+- **Switch team:** pause menu, **Switch to Red team** / **Switch to Blue team**. You respawn at the other team's side without a gun. Your kills and deaths stay; team kills already scored stay with the old team.
 - **P**, **Tab**, **Esc** or **Pause**: pause menu with the invite code, players, **Start match now**, **Quit game** and, for the host, **Kick**, **Accept** / **Deny** and **Restart match**. **Copy invite code** copies the code.
 - **Restart match** (host): scores and kills reset, and everyone respawns after a 10-second countdown.
 - The first player in a game is the host. If the host leaves, the next player becomes host.
