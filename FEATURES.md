@@ -7,12 +7,16 @@
 - Weapon switching replicated to all players.
 - Replicated firing, health, death, respawn and team score.
 - Auto-balanced red and blue teams with team-colored players and team spawn points.
-- Team kill counter on screen.
+- Team kill counter on screen, under a match timer with a 10-second start countdown and sound.
+- Player names above characters, in team color.
 - Server-authoritative weapon pickups.
-- Main menu level with player name (guest login) and team choice (Auto, Red, Blue) before joining.
-- Server list and join-by-invite-code screens built on the OSS WASM plugin.
-- Create a game: score to win, max players, optional password, public or code-only.
-- Host on this PC (LAN) without the backend, and direct connect by address.
-- In-game menu (M or Tab): invite code, player list, host can kick, leave game.
-- First team to the score wins: Victory / Defeat screen, then a new round.
-- Dedicated server target (Linux and Windows) and web (Wasm) client.
+- Main menu level with player name (guest or itch.io sign-in, link or unlink) and team choice (Auto, Red, Blue) before joining.
+- Server list (password field for locked servers) and join-by-invite-code screens built on the OSS WASM plugin.
+- Create a game: score to win, max players, waiting time (10-600 s), optional password, public or code-only.
+- Lobby: "Waiting for players", then a 10-second countdown. It also starts when the game is full or the host starts it.
+- Direct connect by address (PC builds).
+- Pause menu (P, Tab, Esc or Pause): invite code, player list, host can kick, Start match now (host), Quit game.
+- First team to the score wins: Victory / Defeat screen, then a 10-second rematch countdown.
+- Leaderboard: kills are submitted to the OSS WASM leaderboard; main menu button opens the leaderboard page.
+- Team colour in the HUD and above characters.
+- Dedicated server (Linux and Windows) and web (Wasm) client, both Blueprint only.

@@ -3,6 +3,8 @@ Showcase to OSS WASM using Unreal Engine Template Arena Shooter.
 
 Team deathmatch for browser and PC: server list, invite codes, passwords, teams, host kick, score to win.
 
+Gameplay is Blueprint only; `Source/` holds just the default game module and targets. The earlier C++ version is kept in `Backup/Source-2026-12-14-full/`.
+
 ## Requirements
 - Unreal Engine 5.9 (installed build for editing).
 - A 5.9 **source** engine to package the dedicated server and web client (both must come from the same engine).
@@ -11,8 +13,8 @@ Team deathmatch for browser and PC: server list, invite codes, passwords, teams,
 
 ## Build
 ```powershell
-.\Tools\BuildEditor.ps1
-.\Tools\PackageServer.ps1          # Packaged\LinuxServer.tar.gz
+.\Tools\BuildEditor.ps1            # compiles the editor target with the project (and the plugin); -FromSource uses the source engine
+.\Tools\PackageServer.ps1          # Packaged\Development\LinuxServer.tar.gz (add -Configuration Shipping for release)
 .\Tools\PackageWeb.ps1             # Packaged\Web
 ```
 Engine paths are in `Tools/Env.ps1` (override with `UE_EDITOR_ENGINE`, `UE_SOURCE_ENGINE`).

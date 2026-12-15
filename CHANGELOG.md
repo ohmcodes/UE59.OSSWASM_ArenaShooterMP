@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-14
+
+### Added
+- Match timer at the top of the screen, and a 10-second countdown with beeps before a match. Players cannot walk or be hurt until it ends.
+- Player names above other characters, in team color (`BP_ArenaHUD`).
+- Main menu buttons **Sign in with itch.io** and **Use guest name** (restores the original guest name). The login is kept after a match.
+- **Link this guest to itch.io / Unlink itch.io** keeps guest progress. The name stays the guest name. If that itch account already has progress, use Sign in instead (no merge). Needs the updated backend.
+- Lobby: waiting time (default 60 s, host sets 10-600 s in Create a game) shown as "Waiting for players", then a 10-second countdown. The countdown also starts when max players is reached, or when the host presses Enter or **Start match now** in the pause menu.
+- Pause menu (P, Tab, Esc or Pause) with **Quit game**.
+- Team colour in the HUD.
+- Password field in the server list for locked servers.
+- Kills are submitted to the leaderboard through the OSS WASM plugin. Main menu **Leaderboard** opens the leaderboard page.
+- Original synthesized foam-blaster firing sound.
+- Rematch after a win with a 10-second countdown.
+
+### Changed
+- Gameplay is Blueprint only. The C++ rules were removed; `Source/` keeps the default game module and targets. Rules now live in `BP_ShooterGameMode`, `BP_ShooterGameState`, `BP_FirstPersonPlayerController`, `BP_ShooterCharacter`, `BP_ArenaGameInstance` and `BP_ArenaPlayerState`. The C++ version is in `Backup/Source-2026-12-14-full/`.
+- `Tools/BuildEditor.ps1` builds the editor target with the project (compiles the plugin).
+
+### Removed
+- **Host on this PC (LAN)**: the game is web-only.
+- C++ module `OSSW_ArenaShooter` and the `Game`, `Editor` and `Server` build targets.
+
+### Fixed
+- A player who left or was kicked could leave behind a new character that nobody controlled.
+- A dedicated server never creates local players of its own.
+
 ## 2026-12-13
 
 ### Added

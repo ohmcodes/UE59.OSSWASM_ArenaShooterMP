@@ -7,6 +7,11 @@ public class OSSW_ArenaShooterServerTarget : TargetRules
 		Type = TargetType.Server;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
+
+        BuildEnvironment = TargetBuildEnvironment.Unique;
+        bUseLoggingInShipping = true;
+        bUseConsoleInShipping = true;
+        
 		ExtraModuleNames.Add("OSSW_ArenaShooter");
 	}
 }

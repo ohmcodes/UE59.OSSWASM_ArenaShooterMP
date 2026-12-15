@@ -37,16 +37,25 @@ The weapon picks its anim Blueprint with `Third Person Anim Instance` in its cla
 
 | Part | Where |
 |---|---|
-| Menu level and widgets (Blueprint) | `Content/Menu/` |
-| Server rules (C++) | `Source/OSSW_ArenaShooter/ArenaMatch.*` |
-| Menu choices and login options (C++) | `Source/OSSW_ArenaShooter/ArenaSession.*` |
+| Menu level and widgets | `Content/Menu/` |
+| Server rules (match, teams, password, kick, win) | `BP_ShooterGameMode`, `BP_ShooterGameState`, `BP_FirstPersonPlayerController` |
+| Pawn spawn and kick handling | `BP_ShooterCharacter`, `BP_FirstPersonPlayerController` |
+| Game instance and player state | `Content/Menu/BP_ArenaGameInstance`, `BP_ArenaPlayerState` |
+| Match timer and countdown | `Content/Menu/WBP_MatchTimer`; the start time is `MatchStartTime` in `BP_ShooterGameState`, set by `BP_ShooterGameMode` |
+| Lobby waiting time and early start | `BP_ShooterGameMode`; host setting from Create a game |
+| Names above characters, team colour in HUD | `Content/Variant_Shooter/Blueprints/BP_ArenaHUD` |
+| itch.io / guest buttons, link and unlink | events in `Content/Menu/WBP_MainMenu`; `BP_ArenaAccountSave` remembers which is in use |
+| Leaderboard | kills are sent by the dedicated server from `BP_ShooterGameMode` to `LeaderboardBoard` (`g_G70P6AkvQTMU`); the menu button uses the plugin node Get Leaderboard Page Url |
+| Web page template | `Build/Wasm/Template` (`index.html`, `arena-page.js`); hides the itch OAuth link box once the mouse is captured or the player returns to the tab |
+| Original sound | `Content/Variant_Shooter/Audio/S_FoamBlaster` (synthesized, original) |
 
 The server list widgets are copies of the plugin's premade ones (their parent classes do the listing and joining).
 Invite code and create game use the plugin's `Join By Invite Code` and `Create Game` nodes.
 
 ## Why it is built this way
-- **UI is Blueprint, rules are C++.** A dedicated server target needs C++ anyway, and password rejection and kicking are not available to Blueprint.
-- **Team and password travel in the login URL** (`ArenaLocalPlayer`), so a wrong password is refused before a player spawns.
+- **Blueprint gameplay, by choice.** The C++ version is in `Backup/Source-2026-12-14-full/`. Everything runs from Blueprint now.
+- **Team and password travel in the login URL options**, so a wrong password is refused before a player spawns.
+- **Password and kick are enforced by not spawning or destroying the pawn**, and by telling the client to leave. This is weaker than C++ rules: a modified client could stay connected without a pawn.
 - **Settings are sent after joining.** A server started by the backend cannot receive them on its command line, so the creator's game sends them once. The server accepts them from the host only.
 - **Rematch resets in place.** Travelling would make every client reconnect with a join ticket that was already used.
 
@@ -56,6 +65,7 @@ Test clients: `127.0.0.1:7777 -game -ArenaTeam=1 -ArenaJoinPassword=abc`.
 
 ## Limits
 - The first player to join is the host. In a public online game someone else could join before the creator.
-- Kick bans last for that server run and only work for backend (ticket) joins. LAN players can rejoin.
+- Kick bans last for that server run and only ban players with a backend ticket. Others can rejoin.
+- `Source/` holds only the default game module (`OSSW_ArenaShooter`, no gameplay code) and three `.Target.cs` files. Keep them: the server target turns on logging and console in Shipping, and targets pointing at the engine's `UnrealGame` module instead gave a Linux server that crashed on start (exit code 139).
 - Passwords allow letters, digits, `-` and `_`, and are visible in server logs.
-- LAN games show the PC name, not the menu name.
+- Matches started straight from the editor show the PC name above characters.

@@ -78,3 +78,9 @@ DerivedDataCache/*
 
 # Packaged builds
 Packaged/
+
+# The web page override is source, not build output
+!Build/Wasm/
+Build/Wasm/*
+!Build/Wasm/Template/
+!Build/Wasm/Template/**
